@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Code Protector — by Sabbir Hasan</title>
+<meta name="description" content="Protect CSS and JavaScript with domain lock, auto-detection and HTML protection. 100% local processing.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topnav">
+  <button class="icon-btn" id="hamburgerBtn" aria-label="Open menu">☰</button>
+  <div class="logo"><div class="logo-mark">🛡️</div><div>Universal Code Protector<small>CSS • JS • HTML Protection</small></div></div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">☀️</button>
+</header>
+<div id="drawerOverlay"></div>
+<nav class="drawer" id="drawer" aria-label="Main navigation">
+  <div class="logo" style="margin-bottom:8px"><div class="logo-mark">🛡️</div><div>Universal<small>Code Protector</small></div></div>
+  <h3>Main</h3>
+  <a href="#" data-view="view-protector" class="active">🏠 Home</a>
+  <a href="#" data-view="view-protector">🛡️ CSS &amp; JS Protector</a>
+  <a href="#" data-view="view-decoder">🔓 Code Decoder / Formatter</a>
+  <h3>Tools</h3>
+  <a href="#" data-view="view-html-tools">🌐 HTML Minifier</a>
+  <a href="#" data-view="view-css-tools">🎨 CSS Minifier</a>
+  <a href="#" data-view="view-js-tools">⚡ JavaScript Minifier</a>
+  <a href="#" data-view="view-encoding">🔤 Base64 Encoder / Decoder</a>
+  <a href="#" data-view="view-encoding">🔗 URL Encoder / Decoder</a>
+  <a href="#" data-view="view-hash">#️⃣ Hash Generator</a>
+  <a href="#" data-view="view-html-encrypt">🔐 HTML Encrypt / Decrypt</a>
+  <a href="#" data-view="view-password">🔑 Password Encrypt / Decrypt</a>
+  <a href="#" data-view="view-jwt">🎫 JWT Decoder</a>
+  <a href="#" data-view="view-live-editor">🖥️ HTML Live Editor / Preview</a>
+  <h3>Developer</h3>
+  <a href="#" data-view="view-about">👨‍💻 About Developer</a>
+  <a href="#" data-view="view-contact">📬 Contact &amp; Social Links</a>
+</nav>
+<div id="loadingSpinner"><div class="spinner"></div><div>Protecting your code…</div></div>
+<main>
+  <!-- ===== PROTECTOR ===== -->
+  <section class="view active" id="view-protector">
+    <div class="hero"><h1>Universal Code Protector</h1><p>Protect your CSS &amp; JavaScript with multi-layer obfuscation and domain lock. Paste code or drop an HTML file — the type is auto-detected and inline CSS/JS are protected automatically.</p></div>
+    <div class="card">
+      <div class="mode-tabs" role="tablist">
+        <button data-mode="auto" class="active">✨ Auto Detect</button>
+        <button data-mode="js">JavaScript Protector</button>
+        <button data-mode="css">CSS Protector</button>
+        <button data-mode="html">HTML Protector</button>
+      </div>
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="domainToggle"><span class="slider"></span></label>
+        <strong>🔒 Domain Lock</strong>
+        <span class="meta">Protected code will only run on your domain(s)</span>
+      </div>
+      <div style="margin-top:10px"><input type="text" id="domainInput" placeholder="example.com  (multiple: example.com, www.example.com)" disabled></div>
+      <p class="meta" style="margin:8px 0 0">Enter one domain or comma-separated multiple domains. https:// prefix is auto-removed.</p>
+    </div>
+    <div class="card">
+      <div class="editor-head">
+        <strong id="fileNameDisplay">main.js — Protected</strong>
+        <span class="chip" id="detectChip" data-type="unknown">Detected: UNKNOWN</span>
+        <span class="meta" id="charCount">0 characters</span>
+        <span class="meta" id="sizeIndicator">0.00 KB</span>
+        <div class="spacer"></div>
+        <button class="btn" id="pasteBtn">📥 Paste Code</button>
+        <button class="btn" id="copyInputBtn">📋 Copy Input</button>
+      </div>
+      <div class="editor-wrap"><pre id="lineNumbers">1</pre><textarea class="code" id="codeEditor" placeholder="Paste your CSS, JavaScript or HTML code here — or upload a file…" spellcheck="false"></textarea></div>
+      <div class="status-line" id="statusLine">Ready to obfuscate...</div>
+      <div class="btn-row">
+        <button class="btn primary" id="protectBtn">🛡 Protect Code</button>
+        <button class="btn cyan" id="copyOutputBtn">📋 Copy Output</button>
+        <button class="btn" id="downloadBtn">⬇ Download Protected File</button>
+        <button class="btn" id="uploadBtn">📤 Upload File</button>
+        <button class="btn danger" id="clearBtn">🗑 Clear code</button>
+        <button class="btn danger" id="clearInputBtn" style="display:none">Clear Input</button>
+      </div>
+      <input type="file" id="fileInput" accept=".js,.css,.txt,.html,.htm" hidden>
+      <p class="note">🔒 <strong>Privacy:</strong> Your code never leaves your browser (except loading the obfuscator library from CDN). All protection runs 100% locally.<br>⚠️ <strong>Honest note:</strong> Obfuscation makes code harder to read — it is not unbreakable encryption. Determined users can still reverse-engineer it.</p>
+    </div>
+    <div class="card" id="resultSection" style="display:none">
+      <h3 style="margin-top:0">✅ Protected Output</h3>
+      <p class="meta" id="outputMeta">—</p>
+      <textarea class="code" id="outputEditor" placeholder="Protected code will appear here…" spellcheck="false" style="min-height:260px;width:100%"></textarea>
+    </div>
+  </section>
+
+  <!-- ===== DECODER ===== -->
+  <section class="view" id="view-decoder">
+    <div class="hero"><h1>Code Decoder / Formatter</h1><p>Format, beautify, minify, validate and inspect code.</p></div>
+    <p class="note">⚠️ <strong>Limitation:</strong> Not all obfuscated code can be restored to its original source — formatting makes it readable, it cannot undo real obfuscation.</p>
+    
+    <div class="card">
+      <h3 style="margin-top:0">JavaScript Formatter / Beautifier</h3>
+      <p class="meta">Formats JavaScript with clean indentation.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decJsFormatInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decJsFormatRun">▶ Run</button><button class="btn" id="decJsFormatCopy">📋 Copy Output</button><button class="btn" id="decJsFormatDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decJsFormatOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">JavaScript Minifier</h3>
+      <p class="meta">Minifies JavaScript locally.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decJsMinInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decJsMinRun">▶ Run</button><button class="btn" id="decJsMinCopy">📋 Copy Output</button><button class="btn" id="decJsMinDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decJsMinOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">JavaScript Syntax Validator</h3>
+      <p class="meta">Parses code with new Function() in try/catch — your code is never executed.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decJsValidInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decJsValidRun">▶ Run</button><button class="btn" id="decJsValidCopy">📋 Copy Output</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decJsValidOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">CSS Formatter / Beautifier</h3>
+      <p class="meta">Formats CSS with clean indentation.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decCssFormatInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decCssFormatRun">▶ Run</button><button class="btn" id="decCssFormatCopy">📋 Copy Output</button><button class="btn" id="decCssFormatDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decCssFormatOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">CSS Minifier</h3>
+      <p class="meta">Minifies CSS locally.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decCssMinInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decCssMinRun">▶ Run</button><button class="btn" id="decCssMinCopy">📋 Copy Output</button><button class="btn" id="decCssMinDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decCssMinOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">CSS Validator</h3>
+      <p class="meta">Checks brace / parenthesis balance and basic structure.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decCssValidInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decCssValidRun">▶ Run</button><button class="btn" id="decCssValidCopy">📋 Copy Output</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decCssValidOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">JSON Formatter</h3>
+      <p class="meta">Parses and pretty-prints JSON (2-space indent).</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decJsonInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decJsonRun">▶ Run</button><button class="btn" id="decJsonCopy">📋 Copy Output</button><button class="btn" id="decJsonDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decJsonOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Base64 Decode</h3>
+      <p class="meta">Decodes a Base64 string back to text.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decB64Input" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decB64Run">▶ Run</button><button class="btn" id="decB64Copy">📋 Copy Output</button><button class="btn" id="decB64Download">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decB64Output" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">URL Decode</h3>
+      <p class="meta">Decodes a URL-encoded string.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decUrlInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decUrlRun">▶ Run</button><button class="btn" id="decUrlCopy">📋 Copy Output</button><button class="btn" id="decUrlDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decUrlOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Remove Extra Whitespace</h3>
+      <p class="meta">Collapses extra spaces, tabs and blank lines.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decWsInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decWsRun">▶ Run</button><button class="btn" id="decWsCopy">📋 Copy Output</button><button class="btn" id="decWsDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="decWsOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+    
+    <div class="card">
+      <h3 style="margin-top:0">Code Inspection — Detect Encoded Strings</h3>
+      <p class="meta">Finds common Base64 and URL-encoded strings in pasted code.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="decInspectInput" placeholder="Paste code to inspect..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="decInspectRun">🔍 Inspect</button></div>
+      <label class="flabel">Findings</label>
+      <textarea class="code small" id="decInspectOutput" placeholder="Findings will appear here..." spellcheck="false"></textarea>
+    </div>
+  </section>
+
+  <section class="view" id="view-html-tools"><div class="hero"><h1>HTML Tools</h1><p>Minify, format and encode HTML.</p></div>
+    <div class="card">
+      <h3 style="margin-top:0">HTML Minifier</h3>
+      <p class="meta">Removes comments and collapses whitespace.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="htmlMinInput" placeholder="Paste HTML here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="htmlMinRun">▶ Run</button><button class="btn" id="htmlMinCopy">📋 Copy Output</button><button class="btn" id="htmlMinDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="htmlMinOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">HTML Formatter</h3>
+      <p class="meta">Pretty-prints HTML with indentation.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="htmlFmtInput" placeholder="Paste HTML here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="htmlFmtRun">▶ Run</button><button class="btn" id="htmlFmtCopy">📋 Copy Output</button><button class="btn" id="htmlFmtDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="htmlFmtOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">HTML Entity Encoder</h3>
+      <p class="meta">Encodes &lt; &gt; &amp; &quot; &#39; to entities.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="htmlEntEncInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="htmlEntEncRun">▶ Run</button><button class="btn" id="htmlEntEncCopy">📋 Copy Output</button><button class="btn" id="htmlEntEncDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="htmlEntEncOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">HTML Entity Decoder</h3>
+      <p class="meta">Decodes HTML entities back to characters.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="htmlEntDecInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="htmlEntDecRun">▶ Run</button><button class="btn" id="htmlEntDecCopy">📋 Copy Output</button><button class="btn" id="htmlEntDecDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="htmlEntDecOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div></section>
+  <section class="view" id="view-css-tools"><div class="hero"><h1>CSS Tools</h1><p>Minify and beautify CSS.</p></div>
+    <div class="card">
+      <h3 style="margin-top:0">CSS Minifier</h3>
+      <p class="meta">Minifies CSS locally.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="cssMinInput" placeholder="Paste CSS here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="cssMinRun">▶ Run</button><button class="btn" id="cssMinCopy">📋 Copy Output</button><button class="btn" id="cssMinDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="cssMinOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">CSS Beautifier / Formatter</h3>
+      <p class="meta">Formats CSS with clean indentation.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="cssBeautInput" placeholder="Paste CSS here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="cssBeautRun">▶ Run</button><button class="btn" id="cssBeautCopy">📋 Copy Output</button><button class="btn" id="cssBeautDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="cssBeautOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div></section>
+  <section class="view" id="view-js-tools"><div class="hero"><h1>JavaScript Tools</h1><p>Minify, beautify and validate JavaScript.</p></div>
+    <div class="card">
+      <h3 style="margin-top:0">JS Minifier</h3>
+      <p class="meta">Minifies JavaScript locally.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="jsMinInput" placeholder="Paste JavaScript here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="jsMinRun">▶ Run</button><button class="btn" id="jsMinCopy">📋 Copy Output</button><button class="btn" id="jsMinDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="jsMinOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">JS Beautifier / Formatter</h3>
+      <p class="meta">Formats JavaScript with clean indentation.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="jsBeautInput" placeholder="Paste JavaScript here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="jsBeautRun">▶ Run</button><button class="btn" id="jsBeautCopy">📋 Copy Output</button><button class="btn" id="jsBeautDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="jsBeautOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">JS Validator</h3>
+      <p class="meta">Syntax check only — code is parsed, never executed.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="jsValidInput" placeholder="Paste JavaScript here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="jsValidRun">▶ Run</button><button class="btn" id="jsValidCopy">📋 Copy Output</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="jsValidOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div></section>
+  <section class="view" id="view-encoding"><div class="hero"><h1>Encoding Tools</h1><p>Base64 and URL encoding / decoding.</p></div>
+    <div class="card">
+      <h3 style="margin-top:0">Base64 Encode</h3>
+      <p class="meta">Unicode-safe Base64 encoding.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="b64EncInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="b64EncRun">▶ Run</button><button class="btn" id="b64EncCopy">📋 Copy Output</button><button class="btn" id="b64EncDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="b64EncOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Base64 Decode</h3>
+      <p class="meta">Decodes Base64 back to text.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="b64DecInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="b64DecRun">▶ Run</button><button class="btn" id="b64DecCopy">📋 Copy Output</button><button class="btn" id="b64DecDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="b64DecOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">URL Encode</h3>
+      <p class="meta">encodeURIComponent encoding.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="urlEncInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="urlEncRun">▶ Run</button><button class="btn" id="urlEncCopy">📋 Copy Output</button><button class="btn" id="urlEncDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="urlEncOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">URL Decode</h3>
+      <p class="meta">decodeURIComponent decoding.</p>
+      <label class="flabel">Input</label>
+      <textarea class="code small" id="urlDecInput" placeholder="Paste code here..." spellcheck="false"></textarea>
+      <div class="btn-row"><button class="btn primary" id="urlDecRun">▶ Run</button><button class="btn" id="urlDecCopy">📋 Copy Output</button><button class="btn" id="urlDecDownload">⬇ Download</button></div>
+      <label class="flabel">Output</label>
+      <textarea class="code small" id="urlDecOutput" placeholder="Result will appear here..." spellcheck="false"></textarea>
+    </div></section>
+  <section class="view" id="view-hash"><div class="hero"><h1>Hash Generator</h1><p>SHA hashes generated locally with Web Crypto (crypto.subtle).</p></div>
+    <div class="card"><h3 style="margin-top:0">SHA-256 Hash Generator</h3>
+      <label class="flabel">Text</label><textarea class="code small" id="hash256Input" placeholder="Enter text..."></textarea>
+      <div class="btn-row"><button class="btn primary" id="hash256Run">▶ Generate SHA-256</button><button class="btn" id="hash256Copy">📋 Copy</button></div>
+      <label class="flabel">Hash</label><textarea class="code small" id="hash256Output" readonly></textarea></div>
+    <div class="card"><h3 style="margin-top:0">SHA-512 Hash Generator</h3>
+      <label class="flabel">Text</label><textarea class="code small" id="hash512Input" placeholder="Enter text..."></textarea>
+      <div class="btn-row"><button class="btn primary" id="hash512Run">▶ Generate SHA-512</button><button class="btn" id="hash512Copy">📋 Copy</button></div>
+      <label class="flabel">Hash</label><textarea class="code small" id="hash512Output" readonly></textarea></div>
+    <div class="card"><h3 style="margin-top:0">Text Hash Generator</h3>
+      <label class="flabel">Algorithm</label>
+      <select id="textHashAlgo"><option value="SHA-256">SHA-256</option><option value="SHA-512">SHA-512</option><option value="SHA-1">SHA-1</option><option value="SHA-384">SHA-384</option></select>
+      <label class="flabel">Text</label><textarea class="code small" id="textHashInput" placeholder="Enter text..."></textarea>
+      <div class="btn-row"><button class="btn primary" id="textHashRun">▶ Generate Hash</button><button class="btn" id="textHashCopy">📋 Copy</button></div>
+      <label class="flabel">Hash</label><textarea class="code small" id="textHashOutput" readonly></textarea></div>
+</section>
+
+  <!-- ===== HTML ENCRYPT ===== -->
+  <section class="view" id="view-html-encrypt">
+    <div class="hero"><h1>HTML Encrypt / Decrypt</h1><p>Encrypt HTML into a document.write script. The encrypted output carries a credit comment with your website URL (<span class="site-url-display"></span>).</p></div>
+    <div class="card">
+      <label class="flabel">Encryption Mode</label>
+      <select id="htmlEncMode"><option value="normal">Normal Encoding (escape-style, readable letters kept)</option><option value="full">Full Encoding (every character → %HEX)</option><option value="utf8" selected>UTF-8 Encoding (encodeURIComponent, unicode-safe)</option></select>
+      <label class="flabel">HTML Input</label>
+      <textarea class="code" id="htmlEncInput" placeholder="Paste HTML to encrypt…" spellcheck="false" style="min-height:180px"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="htmlEncRun">🔐 Encrypt</button>
+        <button class="btn" id="htmlDecRun">🔓 Decrypt (output → input)</button>
+        <button class="btn cyan" id="htmlPreviewRun">▶ Run / Preview</button>
+        <button class="btn" id="htmlEncCopy">📋 Copy Output</button>
+        <button class="btn" id="htmlEncDownload">⬇ Download</button>
+      </div>
+      <label class="flabel">Encrypted Output</label>
+      <textarea class="code" id="htmlEncOutput" placeholder="Encrypted code will appear here…" spellcheck="false" style="min-height:160px"></textarea>
+      <div id="htmlPreviewWrap" style="display:none;margin-top:14px"><label class="flabel">Preview (sandboxed iframe)</label><iframe class="preview" id="htmlPreviewFrame" sandbox="allow-scripts"></iframe></div>
+    </div>
+  </section>
+
+  <!-- ===== PASSWORD ENCRYPT / DECRYPT ===== -->
+  <section class="view" id="view-password">
+    <div class="hero"><h1>Password Encrypt / Decrypt</h1><p>Encrypt text with your own password using AES-GCM 256 + PBKDF2 (100,000 iterations, WebCrypto). Output is a portable package string starting with <code>UCP1.</code> — decrypt it anywhere with the same password. Everything runs locally; the password is never stored or sent anywhere.</p></div>
+    <div class="card">
+      <label class="flabel">Password</label>
+      <input type="text" id="pwdPassword" placeholder="Enter a strong password…" autocomplete="off">
+      <label class="flabel">Text / Encrypted Package</label>
+      <textarea class="code" id="pwdInput" placeholder="Type plain text to encrypt — or paste a UCP1.… package to decrypt…" spellcheck="false" style="min-height:150px"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="pwdEncryptRun">🔐 Encrypt</button>
+        <button class="btn" id="pwdDecryptRun">🔓 Decrypt</button>
+        <button class="btn" id="pwdCopy">📋 Copy Output</button>
+        <button class="btn" id="pwdDownload">⬇ Download Output</button>
+        <button class="btn" id="pwdSwap">⇅ Use Output as Input</button>
+      </div>
+      <label class="flabel">Output</label>
+      <textarea class="code" id="pwdOutput" placeholder="Result will appear here…" spellcheck="false" style="min-height:150px"></textarea>
+      <p class="note">⚠️ If you forget the password, the text <strong>cannot</strong> be recovered — AES-GCM authentication also means a wrong password or a tampered package will fail cleanly instead of producing garbage.</p>
+    </div>
+  </section>
+
+  <!-- ===== JWT DECODER ===== -->
+  <section class="view" id="view-jwt">
+    <div class="hero"><h1>JWT Decoder</h1><p>Decode a JSON Web Token's header and payload (base64url → JSON). Expiry is shown when an <code>exp</code> claim is present.</p></div>
+    <div class="card">
+      <label class="flabel">JWT Token</label>
+      <textarea class="code" id="jwtInput" placeholder="Paste a JWT (xxxxx.yyyyy.zzzzz)…" spellcheck="false" style="min-height:110px"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="jwtRun">🔍 Decode JWT</button>
+        <button class="btn" id="jwtCopy">📋 Copy Decoded JSON</button>
+      </div>
+      <p class="meta" id="jwtMeta">Expiry info will appear here after decoding.</p>
+      <label class="flabel">Header</label>
+      <textarea class="code small" id="jwtHeaderOutput" placeholder="Decoded header JSON…" spellcheck="false" readonly></textarea>
+      <label class="flabel">Payload</label>
+      <textarea class="code small" id="jwtOutput" placeholder="Decoded payload JSON…" spellcheck="false" readonly></textarea>
+      <p class="note">⚠️ This tool only <strong>decodes</strong> — it does <strong>not</strong> verify the signature. Never trust a JWT's contents without server-side verification.</p>
+    </div>
+  </section>
+
+  <!-- ===== HTML LIVE EDITOR ===== -->
+  <section class="view" id="view-live-editor">
+    <div class="hero"><h1>HTML Live Editor / Preview</h1><p>Write HTML, CSS and JavaScript in one document and preview it live in a sandboxed iframe. Preview updates as you type, or press Run anytime.</p></div>
+    <div class="card">
+      <label class="flabel">HTML / CSS / JS</label>
+      <textarea class="code" id="liveEditorInput" spellcheck="false" style="min-height:280px">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;style&gt;
+  body { font-family: sans-serif; background:#0b1128; color:#eef1ff; padding:24px; }
+  h1 { color:#22d3ee; }
+  button { padding:10px 16px; border-radius:10px; border:0; background:#6366f1; color:#fff; cursor:pointer; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello from Live Editor 👋&lt;/h1&gt;
+  &lt;p&gt;Edit the code on the left page and watch this preview update.&lt;/p&gt;
+  &lt;button onclick="alert('It works!')"&gt;Click me&lt;/button&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="liveRun">▶ Run / Refresh Preview</button>
+        <button class="btn" id="liveCopy">📋 Copy Code</button>
+        <button class="btn" id="liveDownload">⬇ Download .html</button>
+      </div>
+      <label class="flabel">Live Preview (sandboxed iframe — your code never touches this page itself)</label>
+      <iframe class="preview" id="livePreviewFrame" sandbox="allow-scripts" style="height:380px"></iframe>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="view" id="view-about">
+    <div class="hero"><h1>About Developer</h1></div>
+    <div class="card"><div class="profile"><div class="avatar">S</div><div><h2 style="margin:0 0 6px">Sabbir Hasan</h2><p class="meta" style="max-width:560px;line-height:1.65">Developer of Universal Code Protector — a premium, privacy-first tool to protect CSS, JavaScript and HTML with domain lock and multi-layer obfuscation, running entirely in your browser.</p></div></div>
+    <div class="social-row">
+      <a class="btn" data-social="telegram" target="_blank" rel="noopener">✈️ Telegram <small></small></a>
+      <a class="btn" data-social="github" target="_blank" rel="noopener">🐙 GitHub <small></small></a>
+      <a class="btn" data-social="facebook" target="_blank" rel="noopener">📘 Facebook <small></small></a>
+      <a class="btn" data-social="contact" target="_blank" rel="noopener">✉️ Contact <small></small></a>
+    </div>
+    <p class="meta">Social links are configured in <code>js/config.js</code>. Buttons show “Link coming soon” until a real URL is added — no fake links.</p></div>
+    <div class="card"><h3 style="margin-top:0">Credits &amp; Attribution</h3><p class="meta" style="line-height:1.7">Protection engine powered by <a href="https://github.com/worm0x1/CSSGuard" target="_blank" rel="noopener">CSSGuard</a> and <a href="https://github.com/worm0x1/JSArmor</a> by worm0x1, workflow inspired by web0x1.vercel.app. Please respect the original repositories' licenses.</p></div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="view" id="view-contact">
+    <div class="hero"><h1>Contact &amp; Social Links</h1><p>Reach the developer through the channels below.</p></div>
+    <div class="card"><h3 style="margin-top:0">Sabbir Hasan</h3><p class="meta">Website: <span class="site-url-display"></span></p>
+    <div class="social-row">
+      <a class="btn" data-social="telegram" target="_blank" rel="noopener">✈️ Telegram <small></small></a>
+      <a class="btn" data-social="github" target="_blank" rel="noopener">🐙 GitHub <small></small></a>
+      <a class="btn" data-social="facebook" target="_blank" rel="noopener">📘 Facebook <small></small></a>
+      <a class="btn" data-social="contact" target="_blank" rel="noopener">✉️ Contact <small></small></a>
+    </div></div>
+  </section>
+</main>
+<footer>© Universal Code Protector • Developed by <strong>Sabbir Hasan</strong> • Powered by CSSGuard &amp; JSArmor (worm0x1)</footer>
+<div id="toastContainer"></div>
+<script src="https://cdn.jsdelivr.net/npm/javascript-obfuscator@4.1.0/dist/index.browser.js"></script>
+<script src="js/vendor/CSSGuard.js"></script>
+<script src="js/vendor/JSArmor.js"></script>
+<script src="js/config.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/protector-core.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/protector.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
