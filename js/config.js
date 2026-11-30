@@ -5,8 +5,8 @@
 (function (global) {
   'use strict';
   var CONFIG = {
-    // CHANGE THIS to your website URL - it appears in the credit comment on every protected / encrypted output
-    siteUrl: "https://your-website.com",
+    // Your live website URL - it appears in the credit comment on every protected / encrypted output
+    siteUrl: "https://universal-code-protector.vercel.app/",
     developerName: "Sabbir Hasan",
     siteName: "Universal Code Protector",
     socials: {

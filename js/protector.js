@@ -16,7 +16,9 @@
   function autoGrow(ta, capVh) {
     if (!ta) return;
     ta.style.height = 'auto';
-    var cap = Math.floor(window.innerHeight * (capVh || 75) / 100);
+    // On phones the cap is lower (45vh) so the console never swallows the whole screen.
+    var effCap = window.innerWidth <= 640 ? Math.min(capVh || 75, 45) : (capVh || 75);
+    var cap = Math.floor(window.innerHeight * effCap / 100);
     ta.style.height = Math.min(ta.scrollHeight, cap) + 'px';
     var gutter = $('lineNumbers');
     if (gutter && ta.id === 'codeEditor') {

@@ -191,20 +191,23 @@ test('no third-party branding in site files', () => {
   assert.ok(!html.includes('Powered by'), 'powered-by footer still present');
   assert.ok(html.includes('Developed by <strong>Sabbir Hasan</strong>'), 'footer developer credit missing');
 });
-test('editor: expand button + auto-grow + RGB frames present', () => {
+test('editor: expand button + auto-grow + static accent frames present (no RGB animation)', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('id="expandBtn"'), 'expandBtn missing');
   assert.ok(html.includes('id="editorCard"'), 'editorCard missing');
-  assert.ok(html.includes('class="card rgb-frame" id="editorCard"'), 'editor RGB frame missing');
-  assert.ok(html.includes('class="card rgb-frame" id="resultSection"'), 'output RGB frame missing');
+  assert.ok(html.includes('class="card accent-frame" id="editorCard"'), 'editor accent frame missing');
+  assert.ok(html.includes('class="card accent-frame" id="resultSection"'), 'output accent frame missing');
+  assert.ok(!html.includes('rgb-frame'), 'animated RGB frame class still present');
   const prot = fs.readFileSync(path.join(__dirname, '..', 'js/protector.js'), 'utf8');
   assert.ok(prot.includes('function wrapForProtection'), 'IIFE wrap removed!');
   assert.ok(prot.includes('function autoGrow'), 'autoGrow missing');
   assert.ok(prot.includes("setExpanded"), 'fullscreen toggle missing');
   const css = fs.readFileSync(path.join(__dirname, '..', 'css/style.css'), 'utf8');
   assert.ok(css.includes('min-height:65vh'), 'editor base height not raised');
-  assert.ok(css.includes('min-height:55vh'), 'mobile editor height not raised');
-  assert.ok(css.includes('rgbBorder'), 'RGB frame animation missing');
+  assert.ok(css.includes('min-height:34vh'), 'mobile editor not compact (must not eat the whole phone screen)');
+  assert.ok(css.includes('#outputEditor{min-height:180px}'), 'mobile output console not compact');
+  assert.ok(css.includes('.accent-frame'), 'static accent frame missing');
+  assert.ok(!css.includes('rgbBorder'), 'RGB border animation still present (mobile lag)');
   assert.ok(css.includes('grid-template-columns:1fr;gap:10px') || css.includes('grid-template-columns:1fr'), 'mobile 1-column button grid missing');
 });
 test('upload helper exists and covers every tool card', () => {

@@ -70,7 +70,7 @@ into the page itself via `innerHTML`.
 ## Configuration — `js/config.js`
 
 ```js
-siteUrl: "https://your-website.com", // CHANGE THIS to your website URL
+siteUrl: "https://universal-code-protector.vercel.app/", // your live website URL
 socials: { telegram: "", github: "", facebook: "", contact: "" } // paste real URLs; empty = "Link coming soon"
 ```
 

@@ -72,8 +72,9 @@ html[data-theme="light"] .btn.danger{color:#b91c1c}
 .btn{min-height:44px}
 .btn.big{font-size:15px;padding:14px 22px;min-height:48px}
 /* Animated RGB gradient frame around the editor and the output card */
-.rgb-frame{position:relative;border:1px solid transparent;border-radius:var(--radius);background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,#6366f1,#22d3ee,#a855f7,#f472b6,#22c55e,#6366f1) border-box;background-size:100% 100%,300% 300%;animation:rgbBorder 9s ease infinite}
-@keyframes rgbBorder{0%{background-position:0% 0%,0% 50%}50%{background-position:0% 0%,100% 50%}100%{background-position:0% 0%,0% 50%}}
+/* Single static accent border (no animation): the animated RGB gradient border
+   caused repaint lag on mobile, so frames now use one calm cyan color only. */
+.accent-frame{position:relative;border:1px solid rgba(34,211,238,.45);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(34,211,238,.08),0 10px 30px rgba(34,211,238,.10)}
 /* Fullscreen editor mode */
 #editorCard.fullscreen{position:fixed;inset:10px;z-index:120;margin:0;display:flex;flex-direction:column;overflow:auto}
 #editorCard.fullscreen .editor-wrap{flex:1}
@@ -87,7 +88,7 @@ html[data-theme="light"] .btn.danger{color:#b91c1c}
 /* Help page */
 ol.steps,ul.steps{line-height:1.8;margin:6px 0;padding-left:22px}
 ol.steps li,ul.steps li{margin:6px 0}
-.support-card{border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,#6366f1,#22d3ee,#a855f7,#f472b6) border-box;background-size:100% 100%,300% 300%;animation:rgbBorder 9s ease infinite;text-align:center}
+.support-card{border:1px solid rgba(34,211,238,.45);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(34,211,238,.08),0 10px 30px rgba(34,211,238,.10);text-align:center}
 .support-card .btn.big{margin-top:8px}
 .note{color:var(--muted);font-size:13.5px;line-height:1.65;background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.22);padding:12px 14px;border-radius:12px}
 #toastContainer{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:10px}
@@ -106,7 +107,11 @@ footer{text-align:center;color:var(--muted);padding:26px 16px;font-size:13.5px}
 iframe.preview{width:100%;height:320px;border:1px solid var(--border);border-radius:12px;background:#fff}
 @media(max-width:640px){
   .logo small{display:none}
-  textarea.code{min-height:55vh}
+  /* Mobile: editor + output stay compact so they never eat the whole screen.
+     The Expand button is there whenever a bigger editor is wanted. */
+  textarea.code{min-height:34vh}
+  #outputEditor{min-height:180px}
+  .status-line{padding:8px 10px;font-size:12.5px}
   .btn{padding:10px 13px;font-size:13.5px;min-height:44px}
   /* Protector main actions: full-width, one clean column */
   #view-protector .btn-row{display:grid;grid-template-columns:1fr;gap:10px}
