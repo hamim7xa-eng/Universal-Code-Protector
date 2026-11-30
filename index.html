@@ -64,18 +64,18 @@
         <span class="meta" id="charCount">0 characters</span>
         <span class="meta" id="sizeIndicator">0.00 KB</span>
         <div class="spacer"></div>
-        <button class="btn" id="expandBtn" aria-label="Expand editor fullscreen">⛶ Expand</button>
-        <button class="btn" id="pasteBtn">📥 Paste Code</button>
-        <button class="btn" id="copyInputBtn">📋 Copy Input</button>
+        <button class="btn" id="expandBtn" aria-label="Expand editor fullscreen" title="Expand editor">⛶ <span class="btn-label">Expand</span></button>
+        <button class="btn" id="pasteBtn" title="Paste code">📥 <span class="btn-label">Paste Code</span></button>
+        <button class="btn" id="copyInputBtn" title="Copy input">📋 <span class="btn-label">Copy Input</span></button>
       </div>
       <div class="editor-wrap"><pre id="lineNumbers">1</pre><textarea class="code" id="codeEditor" placeholder="Paste your CSS, JavaScript or HTML code here — or upload a file…" spellcheck="false"></textarea></div>
       <div class="status-line" id="statusLine">Ready to obfuscate...</div>
       <div class="btn-row">
+        <button class="btn" id="uploadBtn">📤 Upload File</button>
+        <button class="btn danger" id="clearBtn">🗑 Clear code</button>
         <button class="btn primary" id="protectBtn">🛡 Protect Code</button>
         <button class="btn cyan" id="copyOutputBtn">📋 Copy Output</button>
         <button class="btn" id="downloadBtn">⬇ Download Protected File</button>
-        <button class="btn" id="uploadBtn">📤 Upload File</button>
-        <button class="btn danger" id="clearBtn">🗑 Clear code</button>
         <button class="btn danger" id="clearInputBtn" style="display:none">Clear Input</button>
       </div>
       <input type="file" id="fileInput" accept=".js,.css,.txt,.html,.htm" hidden>

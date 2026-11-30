@@ -52,8 +52,8 @@ input[type=text]:disabled{opacity:.45}
 .editor-wrap{display:flex;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0a0f24}
 html[data-theme="light"] .editor-wrap{background:#fbfcfe}
 #lineNumbers{margin:0;padding:14px 8px;text-align:right;color:var(--muted);font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;overflow:hidden;user-select:none;min-width:44px;background:rgba(255,255,255,.03);white-space:pre}
-textarea.code{flex:1;border:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;padding:14px;min-height:65vh;resize:vertical;color:var(--text)}
-#outputEditor{min-height:40vh}
+textarea.code{flex:1;border:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;padding:14px;min-height:45vh;resize:vertical;color:var(--text)}
+#outputEditor{min-height:28vh}
 body.no-scroll{overflow:hidden}
 textarea.small{min-height:150px}
 .editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -109,13 +109,18 @@ iframe.preview{width:100%;height:320px;border:1px solid var(--border);border-rad
   .logo small{display:none}
   /* Mobile: editor + output stay compact so they never eat the whole screen.
      The Expand button is there whenever a bigger editor is wanted. */
-  textarea.code{min-height:34vh}
-  #outputEditor{min-height:180px}
+  textarea.code{min-height:30vh}
+  #outputEditor{min-height:160px}
   .status-line{padding:8px 10px;font-size:12.5px}
   .btn{padding:10px 13px;font-size:13.5px;min-height:44px}
-  /* Protector main actions: full-width, one clean column */
-  #view-protector .btn-row{display:grid;grid-template-columns:1fr;gap:10px}
+  /* Protector main actions: 2 per line, equal size (Upload, Clear first row;
+     Protect, Copy Output second row; Download full-width last row) */
+  #view-protector .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #view-protector .btn-row .btn{width:100%;justify-content:center}
+  #view-protector #downloadBtn{grid-column:1/-1}
+  /* Mode tabs: equal 2x2 grid, smaller text so nothing clips */
+  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode-tabs button{padding:9px 6px;font-size:12px;line-height:1.3;text-align:center}
   /* Small tool actions: tidy two-column grid, big tap targets */
   .view:not(#view-protector) .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .view:not(#view-protector) .btn-row .btn{width:100%;justify-content:center}
@@ -136,8 +141,10 @@ iframe.preview{width:100%;height:320px;border:1px solid var(--border);border-rad
   .hero{padding:8px 6px 0}
   .hero h1{font-size:24px;margin-bottom:4px}
   .hero p{font-size:13px;line-height:1.45}
-  /* --- Editor-head buttons: title on its own row, then 3 equal tidy buttons --- */
+  /* --- Editor-head buttons: title on its own row, then 3 equal icon-only buttons
+     (labels hidden on phones — icons only, so text can never overlap) --- */
   .editor-head strong{flex:1 1 100%}
   .editor-head .spacer{display:none}
-  .editor-head .btn{flex:1 1 0;min-width:0;padding:10px 4px;font-size:12.5px;justify-content:center}
+  .editor-head .btn{flex:1 1 0;min-width:0;padding:10px 4px;font-size:18px;justify-content:center}
+  .editor-head .btn .btn-label{display:none}
 }

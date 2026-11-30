@@ -17,7 +17,7 @@
     if (!ta) return;
     ta.style.height = 'auto';
     // On phones the cap is lower (45vh) so the console never swallows the whole screen.
-    var effCap = window.innerWidth <= 640 ? Math.min(capVh || 75, 45) : (capVh || 75);
+    var effCap = window.innerWidth <= 640 ? Math.min(capVh || 60, 45) : (capVh || 60);
     var cap = Math.floor(window.innerHeight * effCap / 100);
     ta.style.height = Math.min(ta.scrollHeight, cap) + 'px';
     var gutter = $('lineNumbers');
@@ -60,7 +60,7 @@
       for (var i = 1; i <= lines; i++) html += i + '\n';
       gutter.textContent = html;
     }
-    autoGrow($('codeEditor'), 75);
+    autoGrow($('codeEditor'), 60);
     var detected = state.mode === 'auto' ? window.UCPCore.detectCodeType(code, state.fileName || undefined) : state.mode;
     state.lastType = detected;
     var chip = $('detectChip');
@@ -114,7 +114,7 @@
       var elapsed = Math.round(performance.now() - start);
       state.lastOutput = output;
       $('outputEditor').value = output;
-      autoGrow($('outputEditor'), 75);
+      autoGrow($('outputEditor'), 60);
       $('outputMeta').textContent = 'Size: ' + (new Blob([output]).size / 1024).toFixed(2) + ' KB | Time: ' + elapsed + ' ms | Status: Protected ✓ | ' + summary;
       $('resultSection').style.display = 'block';
       setStatus('Ready — ' + summary + ' in ' + elapsed + ' ms', 'success');
@@ -141,17 +141,17 @@
     editor.addEventListener('input', updateMeta);
     editor.addEventListener('scroll', function () { var g = $('lineNumbers'); if (g) g.scrollTop = editor.scrollTop; });
     var outputEditor = $('outputEditor');
-    if (outputEditor) outputEditor.addEventListener('input', function () { autoGrow(outputEditor, 75); });
-    window.addEventListener('resize', function () { autoGrow(editor, 75); if (outputEditor && outputEditor.value) autoGrow(outputEditor, 75); });
+    if (outputEditor) outputEditor.addEventListener('input', function () { autoGrow(outputEditor, 60); });
+    window.addEventListener('resize', function () { autoGrow(editor, 60); if (outputEditor && outputEditor.value) autoGrow(outputEditor, 60); });
     // Fullscreen / expand editor
     var expandBtn = $('expandBtn');
     var editorCard = $('editorCard');
     function setExpanded(on) {
       if (!editorCard) return;
       editorCard.classList.toggle('fullscreen', on);
-      if (expandBtn) expandBtn.textContent = on ? '✕ Exit Fullscreen' : '⛶ Expand';
+      if (expandBtn) expandBtn.innerHTML = on ? '✕ <span class="btn-label">Exit Fullscreen</span>' : '⛶ <span class="btn-label">Expand</span>';
       document.body.classList.toggle('no-scroll', on);
-      autoGrow(editor, on ? 95 : 75);
+      autoGrow(editor, on ? 95 : 60);
     }
     if (expandBtn) expandBtn.addEventListener('click', function () { setExpanded(!editorCard.classList.contains('fullscreen')); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && editorCard && editorCard.classList.contains('fullscreen')) setExpanded(false); });
@@ -188,14 +188,14 @@
       if (!allowed.test(file.name)) { toast('Invalid file type. Allowed: .js, .css, .txt, .html', 'error'); return; }
       if (file.size > 2 * 1024 * 1024) { toast('File too large. Max 2MB', 'error'); return; }
       var reader = new FileReader();
-      reader.onload = function () { editor.value = String(reader.result); state.fileName = file.name; updateMeta(); autoGrow(editor, 75); toast('File loaded: ' + file.name, 'success'); setStatus('Loaded ' + file.name, 'success'); };
+      reader.onload = function () { editor.value = String(reader.result); state.fileName = file.name; updateMeta(); autoGrow(editor, 60); toast('File loaded: ' + file.name, 'success'); setStatus('Loaded ' + file.name, 'success'); };
       reader.onerror = function () { toast('Failed to read file', 'error'); };
       reader.readAsText(file);
     });
     function clearAll() {
       if (editor.value.length > 500 && !confirm('Clear ' + editor.value.length + ' characters?')) return;
-      editor.value = ''; var o = $('outputEditor'); if (o) { o.value = ''; autoGrow(o, 75); }
-      state.fileName = ''; state.lastOutput = ''; updateMeta(); autoGrow(editor, 75); setStatus('Ready to obfuscate...', 'info');
+      editor.value = ''; var o = $('outputEditor'); if (o) { o.value = ''; autoGrow(o, 60); }
+      state.fileName = ''; state.lastOutput = ''; updateMeta(); autoGrow(editor, 60); setStatus('Ready to obfuscate...', 'info');
       toast('Cleared', 'success');
     }
     updateMeta();

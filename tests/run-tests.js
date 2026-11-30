@@ -203,9 +203,10 @@ test('editor: expand button + auto-grow + static accent frames present (no RGB a
   assert.ok(prot.includes('function autoGrow'), 'autoGrow missing');
   assert.ok(prot.includes("setExpanded"), 'fullscreen toggle missing');
   const css = fs.readFileSync(path.join(__dirname, '..', 'css/style.css'), 'utf8');
-  assert.ok(css.includes('min-height:65vh'), 'editor base height not raised');
-  assert.ok(css.includes('min-height:34vh'), 'mobile editor not compact (must not eat the whole phone screen)');
-  assert.ok(css.includes('#outputEditor{min-height:180px}'), 'mobile output console not compact');
+  assert.ok(css.includes('min-height:45vh'), 'editor not compact on all devices');
+  assert.ok(css.includes('#outputEditor{min-height:28vh}'), 'output console not compact on all devices');
+  assert.ok(css.includes('min-height:30vh'), 'mobile editor not compact (must not eat the whole phone screen)');
+  assert.ok(css.includes('#outputEditor{min-height:160px}'), 'mobile output console not compact');
 });
 test('mobile: compact hero + no blur/shadows/gradients + deferred scripts (no lag)', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'css/style.css'), 'utf8');
@@ -218,6 +219,15 @@ test('mobile: compact hero + no blur/shadows/gradients + deferred scripts (no la
   assert.ok(mq.includes('.hero p{font-size:13px'), 'mobile hero text not compact');
   assert.ok(mq.includes('.editor-head .btn{flex:1 1 0'), 'editor-head buttons not equal-width on mobile');
   assert.ok(mq.includes('.editor-head strong{flex:1 1 100%}'), 'editor title not on its own row on mobile');
+  assert.ok(mq.includes('.editor-head .btn .btn-label{display:none}'), 'editor-head buttons not icon-only on mobile (text overlaps)');
+  assert.ok(mq.includes('.mode-tabs{display:grid;grid-template-columns:1fr 1fr'), 'mode tabs not equal 2x2 grid on mobile');
+  assert.ok(mq.includes('#view-protector .btn-row{display:grid;grid-template-columns:1fr 1fr'), 'main actions not 2 per line on mobile');
+  assert.ok(mq.includes('#view-protector #downloadBtn{grid-column:1/-1}'), 'download button not full-width last row on mobile');
+  const protHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(protHtml.indexOf('id="uploadBtn"') < protHtml.indexOf('id="protectBtn"'), 'Upload must come before Protect');
+  assert.ok(protHtml.indexOf('id="clearBtn"') < protHtml.indexOf('id="protectBtn"'), 'Clear must come before Protect');
+  assert.ok(protHtml.indexOf('id="downloadBtn"') > protHtml.indexOf('id="copyOutputBtn"'), 'Download must come last');
+  assert.ok(protHtml.includes('class="btn-label"'), 'button labels not wrapped for icon-only mobile mode');
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(!html.includes('<script src='), 'a script still loads without defer (blocks first paint)');
   assert.ok(html.includes('<script defer src="https://cdn.jsdelivr.net/npm/javascript-obfuscator'), 'obfuscator script not deferred');
