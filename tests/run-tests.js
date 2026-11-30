@@ -206,6 +206,21 @@ test('editor: expand button + auto-grow + static accent frames present (no RGB a
   assert.ok(css.includes('min-height:65vh'), 'editor base height not raised');
   assert.ok(css.includes('min-height:34vh'), 'mobile editor not compact (must not eat the whole phone screen)');
   assert.ok(css.includes('#outputEditor{min-height:180px}'), 'mobile output console not compact');
+});
+test('mobile: compact hero + no blur/shadows/gradients + deferred scripts (no lag)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css/style.css'), 'utf8');
+  const mq = css.split('@media(max-width:640px)')[1];
+  assert.ok(mq, 'mobile media query missing');
+  assert.ok(mq.includes('body{background:var(--bg)}'), 'mobile background gradients still on');
+  assert.ok(mq.includes('backdrop-filter:none'), 'mobile backdrop blur still on (main lag cause)');
+  assert.ok(mq.includes('.view{animation:none}'), 'mobile view animation still on');
+  assert.ok(mq.includes('.hero h1{font-size:24px'), 'mobile hero title not compact');
+  assert.ok(mq.includes('.hero p{font-size:13px'), 'mobile hero text not compact');
+  assert.ok(mq.includes('.editor-head .btn{flex:1 1 0'), 'editor-head buttons not equal-width on mobile');
+  assert.ok(mq.includes('.editor-head strong{flex:1 1 100%}'), 'editor title not on its own row on mobile');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!html.includes('<script src='), 'a script still loads without defer (blocks first paint)');
+  assert.ok(html.includes('<script defer src="https://cdn.jsdelivr.net/npm/javascript-obfuscator'), 'obfuscator script not deferred');
   assert.ok(css.includes('.accent-frame'), 'static accent frame missing');
   assert.ok(!css.includes('rgbBorder'), 'RGB border animation still present (mobile lag)');
   assert.ok(css.includes('grid-template-columns:1fr;gap:10px') || css.includes('grid-template-columns:1fr'), 'mobile 1-column button grid missing');
