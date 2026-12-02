@@ -2,6 +2,7 @@
   --bg:#070b1a; --bg2:#0b1128; --surface:rgba(255,255,255,.06); --surface2:rgba(255,255,255,.09);
   --text:#eef1ff; --muted:#9aa3c7; --border:rgba(255,255,255,.12);
   --accent:#6366f1; --accent2:#06b6d4; --accent3:#a855f7; --danger:#ef4444; --success:#22c55e;
+  --gold:#fbbf24; --gold2:#f59e0b; /* premium gold used by the console (status line + editor frames) */
   --shadow:0 20px 50px rgba(0,0,0,.45); --radius:16px;
 }
 html[data-theme="light"]{
@@ -35,9 +36,6 @@ main{max-width:1080px;margin:0 auto;padding:26px 16px 70px}
 .hero p{color:var(--muted);max-width:640px;margin:0 auto;line-height:1.6}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;backdrop-filter:blur(12px);box-shadow:var(--shadow);margin:16px 0}
 html[data-theme="light"] .card{backdrop-filter:none}
-.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.mode-tabs button{padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-weight:600}
-.mode-tabs button.active{background:linear-gradient(90deg,var(--accent),var(--accent3));color:#fff;border-color:transparent}
 .switch-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .switch{position:relative;width:52px;height:28px;flex:none}
 .switch input{opacity:0;width:0;height:0}
@@ -57,7 +55,7 @@ textarea.code{flex:1;border:none!important;border-radius:0!important;background:
 body.no-scroll{overflow:hidden}
 textarea.small{min-height:150px}
 .editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.chip{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(6,182,212,.16);border:1px solid rgba(6,182,212,.4)}
+.chip{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.5);color:#fde68a}
 .chip[data-type="css"]{background:rgba(168,85,247,.16);border-color:rgba(168,85,247,.45)}
 .chip[data-type="html"]{background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.45)}
 .meta{color:var(--muted);font-size:13px}
@@ -71,24 +69,25 @@ html[data-theme="light"] .btn.danger{color:#b91c1c}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .btn{min-height:44px}
 .btn.big{font-size:15px;padding:14px 22px;min-height:48px}
-/* Animated RGB gradient frame around the editor and the output card */
-/* Single static accent border (no animation): the animated RGB gradient border
-   caused repaint lag on mobile, so frames now use one calm cyan color only. */
-.accent-frame{position:relative;border:1px solid rgba(34,211,238,.45);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(34,211,238,.08),0 10px 30px rgba(34,211,238,.10)}
+/* Premium gold frame around the editor and the output card.
+   Single static color (no animation) so phones never lag. */
+.accent-frame{position:relative;border:1px solid rgba(251,191,36,.55);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(251,191,36,.12),0 10px 30px rgba(245,158,11,.12)}
 /* Fullscreen editor mode */
 #editorCard.fullscreen{position:fixed;inset:10px;z-index:120;margin:0;display:flex;flex-direction:column;overflow:auto}
 #editorCard.fullscreen .editor-wrap{flex:1}
 #editorCard.fullscreen textarea.code{flex:1;min-height:0!important;height:auto}
-/* Colorful status line with distinct states */
-.status-line{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;padding:12px 14px;margin:10px 0;border-radius:12px;border:1px solid var(--border);background:linear-gradient(90deg,rgba(99,102,241,.14),rgba(6,182,212,.12),rgba(168,85,247,.14))}
-.status-line[data-state="info"]{background:linear-gradient(90deg,#818cf8,#c084fc,#22d3ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
-.status-line[data-state="working"]{color:#22d3ee;border-color:rgba(34,211,238,.5);box-shadow:0 0 18px rgba(34,211,238,.25)}
-.status-line[data-state="success"]{color:#4ade80;border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.10);box-shadow:0 0 18px rgba(34,197,94,.22)}
-.status-line[data-state="error"]{color:#f87171;border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.10);box-shadow:0 0 18px rgba(239,68,68,.22)}
+/* Premium gold console: the status line is the console. Gold border, warm
+   amber tint, and one clear color per state — gold = ready, amber = working,
+   green = success, red = error. */
+.status-line{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;font-weight:700;padding:12px 14px;margin:10px 0;border-radius:12px;border:1px solid rgba(251,191,36,.55);border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(245,158,11,.08));color:#fde68a}
+.status-line[data-state="info"]{color:#fcd34d}
+.status-line[data-state="working"]{color:#fbbf24;border-color:rgba(251,191,36,.7);box-shadow:0 0 18px rgba(251,191,36,.28)}
+.status-line[data-state="success"]{color:#4ade80;border-color:rgba(34,197,94,.55);border-left-color:#22c55e;background:linear-gradient(90deg,rgba(34,197,94,.14),rgba(251,191,36,.06));box-shadow:0 0 18px rgba(34,197,94,.22)}
+.status-line[data-state="error"]{color:#f87171;border-color:rgba(239,68,68,.55);border-left-color:#ef4444;background:rgba(239,68,68,.10);box-shadow:0 0 18px rgba(239,68,68,.22)}
 /* Help page */
 ol.steps,ul.steps{line-height:1.8;margin:6px 0;padding-left:22px}
 ol.steps li,ul.steps li{margin:6px 0}
-.support-card{border:1px solid rgba(34,211,238,.45);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(34,211,238,.08),0 10px 30px rgba(34,211,238,.10);text-align:center}
+.support-card{border:1px solid rgba(251,191,36,.55);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(251,191,36,.12),0 10px 30px rgba(245,158,11,.12);text-align:center}
 .support-card .btn.big{margin-top:8px}
 .note{color:var(--muted);font-size:13.5px;line-height:1.65;background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.22);padding:12px 14px;border-radius:12px}
 #toastContainer{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:10px}
@@ -118,9 +117,6 @@ iframe.preview{width:100%;height:320px;border:1px solid var(--border);border-rad
   #view-protector .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #view-protector .btn-row .btn{width:100%;justify-content:center}
   #view-protector #downloadBtn{grid-column:1/-1}
-  /* Mode tabs: equal 2x2 grid, smaller text so nothing clips */
-  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .mode-tabs button{padding:9px 6px;font-size:12px;line-height:1.3;text-align:center}
   /* Small tool actions: tidy two-column grid, big tap targets */
   .view:not(#view-protector) .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .view:not(#view-protector) .btn-row .btn{width:100%;justify-content:center}
@@ -141,10 +137,8 @@ iframe.preview{width:100%;height:320px;border:1px solid var(--border);border-rad
   .hero{padding:8px 6px 0}
   .hero h1{font-size:24px;margin-bottom:4px}
   .hero p{font-size:13px;line-height:1.45}
-  /* --- Editor-head buttons: title on its own row, then 3 equal icon-only buttons
-     (labels hidden on phones — icons only, so text can never overlap) --- */
+  /* --- Editor-head: only the Expand button is left, compact and right-aligned --- */
   .editor-head strong{flex:1 1 100%}
   .editor-head .spacer{display:none}
-  .editor-head .btn{flex:1 1 0;min-width:0;padding:10px 4px;font-size:18px;justify-content:center}
-  .editor-head .btn .btn-label{display:none}
+  .editor-head .btn{flex:0 0 auto;margin-left:auto;padding:10px 14px;font-size:14px;justify-content:center}
 }

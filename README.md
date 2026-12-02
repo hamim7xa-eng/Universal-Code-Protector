@@ -17,7 +17,7 @@ locally in `js/vendor/`).
 
 ### Main Protector (Home)
 1. Paste code, or **Upload File** (.js / .css / .txt / .html, max 2MB).
-2. Type is **auto-detected** (Auto Detect mode, default) — or pick JavaScript / CSS / HTML mode manually.
+2. Type is **always auto-detected** — paste, type or upload code and the language (JavaScript, CSS or HTML) is detected automatically. There are no manual language buttons.
 3. Optional: turn on **Domain Lock** and enter a domain (`example.com`) or multiple
    comma-separated domains (`example.com, www.example.com`). The protected code will only run there.
 4. Press **🛡 Protect Code**. Output appears below with size, processing time and status.
@@ -98,6 +98,15 @@ tests/run-tests.js
 ## Protection strength (live-tested 2026-11-21)
 
 A reference protection site was tested live with a sample function: its output hid ALL identifiers including the top-level function name. The stock protection library keeps global names readable, so this site wraps standalone JavaScript in an IIFE before protecting — every identifier becomes local and gets renamed, matching the reference output. Module-style code (`import`/`export`/`require`/`module.exports`) is never wrapped. Note: the protection engine disables `console` output inside protected code — that is the engine's own behaviour. Verified: same sample in → 44 KB of fully obfuscated code out, no readable names/strings, and the protected code still executes correctly; domain lock blocks wrong domains and allows the locked domain (incl. `www.`).
+
+## Update 2026-12-01 — auto-detect only, fixed decoder/minifiers, gold console
+
+- **Auto-detect only:** the manual JavaScript / CSS / HTML mode buttons are removed. Typing, pasting or uploading code always auto-detects the language (fixed 2026-12-01 bug: a plain JS function was detected as CSS).
+- **Removed buttons:** Paste Code and Copy Input are gone (paste with Ctrl+V / long-press). No Explain button ever existed in the project, so nothing to remove there.
+- **Drawer order:** HTML Encrypt / Decrypt and Password Encrypt / Decrypt now sit at the top, right under the protector, before Code Decoder / Formatter.
+- **Gold premium console:** the status line and editor/output frames use a static gold theme (gold = ready, amber = working, green = success, red = error), with clearer status texts (✅ Done — … in … ms).
+- **Fixed with real samples (all verified in Node tests, 68/68):** JS Minifier no longer eats `//` inside strings and keeps template-literal newlines; JS Formatter now indents properly, puts object props on their own lines, attaches `} else {`, handles for-loops, regex, ternary, try/catch, do-while and switch; CSS Formatter no longer splits `url(data:...;base64,...)`; CSS Minifier keeps `/* */` inside strings and `calc()` spaces; HTML Minifier/Formatter never touch `<pre>`/`<textarea>`/`<script>`/`<style>` content and keep the space between inline elements; HTML Encrypt Normal mode no longer turns emoji (👋) into `=K` (surrogate-pair bug); Code Inspection now finds short padded Base64 strings.
+- **Preserved untouched:** the main protector, HTML Encrypt (all 3 modes) and Password Encrypt/Decrypt (AES-GCM) logic — all roundtrips verified; Base64/URL/entities/JSON/hash/JWT/live-editor all tested with real samples.
 
 ## Support
 Support channel: https://t.me/AIDeveloperCommunity — set in `js/config.js` (`socials.telegram` / `socials.contact`). GitHub and Facebook are empty until real URLs are added.

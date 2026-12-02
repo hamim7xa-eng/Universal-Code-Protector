@@ -53,16 +53,23 @@
     var jsScore = 0, cssScore = 0;
     // JS signals
     if (/\b(function|const|let|var)\b/.test(text)) jsScore += 2;
+    // A named function declaration (function hello(...) {) is JS-only:
+    // the old CSS "starts with a word then {" rule scored it as a selector.
+    if (/\bfunction\s+[A-Za-z_$][\w$]*\s*\(/.test(text)) jsScore += 3;
+    if (/\bfunction\s*\(/.test(text)) jsScore += 2;
     if (/=>/.test(text)) jsScore += 2;
     if (/\b(console\.|document\.|window\.|addEventListener|querySelector)/.test(text)) jsScore += 3;
     if (/;\s*$/.test(trimmed) || /;\s*\n/.test(text)) jsScore += 1;
-    if (/\b(if|for|while|return|switch)\s*\(/.test(text)) jsScore += 2;
+    if (/\b(if|for|while|switch)\s*\(/.test(text)) jsScore += 2;
+    // bare `return` (return x;) — CSS never has it; the old rule needed `return(`.
+    if (/\breturn\b/.test(text)) jsScore += 2;
     if (/^\s*import\s|^\s*export\s|require\(/.test(text)) jsScore += 3;
     // CSS signals
     if (/[.#a-zA-Z][^{}]*\{[^{}]*:[^{}]*\}/.test(text)) cssScore += 3;
     if (/\b(color|margin|padding|background|font-size|display|border|width|height)\s*:/.test(text)) cssScore += 3;
     if (/@(media|keyframes|import|font-face)/.test(text)) cssScore += 3;
-    if (/^\s*[.#:a-zA-Z*][^{]*\{/.test(text)) cssScore += 2;
+    // Selector start: no `(` before `{`, so `function hello(name){` no longer scores as CSS.
+    if (/^\s*[.#:a-zA-Z*][^{()]*\{/.test(text)) cssScore += 2;
     // CSS rarely has semicolon-terminated statements outside braces, JS rarely has colon properties outside objects - tie break
     if (cssScore > jsScore) return 'css';
     if (jsScore > cssScore) return 'js';
@@ -152,11 +159,15 @@
     if (m === 'full') {
       payload = percentEncodeBytes(utf8ByteArray(String(html)));
     } else if (m === 'normal') {
-      // Keep alphanumerics readable, percent-encode everything else via UTF-8 bytes
+      // Keep alphanumerics readable, percent-encode everything else via UTF-8 bytes.
+      // Loop by CODE POINT (not UTF-16 unit): an emoji like 👋 is a surrogate
+      // pair, and encoding its two halves separately produced "%3D%4B" ("=K").
       var out = '';
       var str = String(html);
-      for (var i = 0; i < str.length; i++) {
-        var ch = str[i];
+      for (var i = 0; i < str.length;) {
+        var cp = str.codePointAt(i);
+        var ch = String.fromCodePoint(cp);
+        i += ch.length;
         if (/[a-zA-Z0-9]/.test(ch)) out += ch;
         else out += percentEncodeBytes(utf8ByteArray(ch));
       }

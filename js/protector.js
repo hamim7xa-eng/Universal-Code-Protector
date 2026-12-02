@@ -1,7 +1,8 @@
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
-  var state = { mode: 'auto', fileName: '', lastOutput: '', lastType: 'unknown' };
+  // Language is ALWAYS auto-detected — there are no manual language buttons.
+  var state = { fileName: '', lastOutput: '', lastType: 'unknown' };
 
   function toast(msg, type) { if (window.UCPToast) window.UCPToast(msg, type); }
   function setStatus(msg, state) {
@@ -61,7 +62,7 @@
       gutter.textContent = html;
     }
     autoGrow($('codeEditor'), 60);
-    var detected = state.mode === 'auto' ? window.UCPCore.detectCodeType(code, state.fileName || undefined) : state.mode;
+    var detected = window.UCPCore.detectCodeType(code, state.fileName || undefined);
     state.lastType = detected;
     var chip = $('detectChip');
     if (chip) { chip.textContent = 'Detected: ' + detected.toUpperCase(); chip.setAttribute('data-type', detected); }
@@ -72,17 +73,17 @@
   async function protectCode() {
     var editor = $('codeEditor');
     var code = editor.value;
-    if (!code.trim()) { toast('Please paste or upload code first', 'error'); setStatus('Error: Empty input', 'error'); return; }
+    if (!code.trim()) { toast('Please paste or upload code first', 'error'); setStatus('⛔ Error: nothing to protect — paste or upload code first', 'error'); return; }
     var dom = getDomains();
     if (!dom.valid) { toast('Invalid domain: ' + dom.errors.join(', '), 'error'); setStatus('Error: ' + dom.errors[0], 'error'); return; }
-    var type = state.mode === 'auto' ? window.UCPCore.detectCodeType(code, state.fileName || undefined) : state.mode;
+    var type = window.UCPCore.detectCodeType(code, state.fileName || undefined);
     // Library check
     if (type === 'js' && typeof window.JSProtector === 'undefined') { toast('Protection library failed to load — check internet connection', 'error'); return; }
     if (type === 'css' && typeof window.CSSProtector === 'undefined') { toast('Protection library failed to load — check internet connection', 'error'); return; }
     if (type === 'html' && typeof window.JSProtector === 'undefined' && typeof window.CSSProtector === 'undefined') { toast('Protection library failed to load — check internet connection', 'error'); return; }
 
     var spinner = $('loadingSpinner'); if (spinner) spinner.style.display = 'flex';
-    setStatus('Protecting...', 'working');
+    setStatus('⏳ Protecting your code...', 'working');
     var start = performance.now();
     try {
       var cfg = window.UCP_CONFIG;
@@ -117,7 +118,7 @@
       autoGrow($('outputEditor'), 60);
       $('outputMeta').textContent = 'Size: ' + (new Blob([output]).size / 1024).toFixed(2) + ' KB | Time: ' + elapsed + ' ms | Status: Protected ✓ | ' + summary;
       $('resultSection').style.display = 'block';
-      setStatus('Ready — ' + summary + ' in ' + elapsed + ' ms', 'success');
+      setStatus('✅ Done — ' + summary + ' in ' + elapsed + ' ms', 'success');
       toast('Code protected successfully!', 'success');
     } catch (e) {
       toast('Protection failed: ' + e.message, 'error');
@@ -155,21 +156,7 @@
     }
     if (expandBtn) expandBtn.addEventListener('click', function () { setExpanded(!editorCard.classList.contains('fullscreen')); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && editorCard && editorCard.classList.contains('fullscreen')) setExpanded(false); });
-    document.querySelectorAll('[data-mode]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active'); state.mode = btn.getAttribute('data-mode'); updateMeta();
-      });
-    });
     $('domainToggle').addEventListener('change', function (e) { $('domainInput').disabled = !e.target.checked; });
-    $('pasteBtn').addEventListener('click', async function () {
-      try { var t = await navigator.clipboard.readText(); editor.value = t; state.fileName = ''; updateMeta(); toast('Pasted from clipboard', 'success'); }
-      catch (e) { toast('Clipboard access denied — paste manually (Ctrl+V)', 'error'); }
-    });
-    $('copyInputBtn').addEventListener('click', function () {
-      if (!editor.value) { toast('Nothing to copy', 'error'); return; }
-      navigator.clipboard.writeText(editor.value).then(function () { toast('Input copied', 'success'); });
-    });
     $('clearInputBtn').addEventListener('click', function () { clearAll(); });
     $('protectBtn').addEventListener('click', protectCode);
     $('copyOutputBtn').addEventListener('click', function () {
@@ -188,14 +175,14 @@
       if (!allowed.test(file.name)) { toast('Invalid file type. Allowed: .js, .css, .txt, .html', 'error'); return; }
       if (file.size > 2 * 1024 * 1024) { toast('File too large. Max 2MB', 'error'); return; }
       var reader = new FileReader();
-      reader.onload = function () { editor.value = String(reader.result); state.fileName = file.name; updateMeta(); autoGrow(editor, 60); toast('File loaded: ' + file.name, 'success'); setStatus('Loaded ' + file.name, 'success'); };
+      reader.onload = function () { editor.value = String(reader.result); state.fileName = file.name; updateMeta(); autoGrow(editor, 60); toast('File loaded: ' + file.name, 'success'); setStatus('✅ Loaded ' + file.name + ' — detected: ' + (state.lastType || 'unknown').toUpperCase(), 'success'); };
       reader.onerror = function () { toast('Failed to read file', 'error'); };
       reader.readAsText(file);
     });
     function clearAll() {
       if (editor.value.length > 500 && !confirm('Clear ' + editor.value.length + ' characters?')) return;
       editor.value = ''; var o = $('outputEditor'); if (o) { o.value = ''; autoGrow(o, 60); }
-      state.fileName = ''; state.lastOutput = ''; updateMeta(); autoGrow(editor, 60); setStatus('Ready to obfuscate...', 'info');
+      state.fileName = ''; state.lastOutput = ''; updateMeta(); autoGrow(editor, 60); setStatus('✨ Ready — paste code or upload a file; language is detected automatically', 'info');
       toast('Cleared', 'success');
     }
     updateMeta();

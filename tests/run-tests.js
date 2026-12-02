@@ -28,6 +28,11 @@ test('detect by extension .js', () => assert.strictEqual(core.detectCodeType('an
 test('detect by extension .html', () => assert.strictEqual(core.detectCodeType('anything', 'page.html'), 'html'));
 test('detect .txt sniffs CSS', () => assert.strictEqual(core.detectCodeType('.box { background: blue; padding: 10px; }', 'notes.txt'), 'css'));
 test('detect .txt sniffs JS', () => assert.strictEqual(core.detectCodeType('let a = () => { return 42; };', 'notes.txt'), 'js'));
+// Live bug 2026-12-01: Auto Detect called this plain JS function CSS (tie 2-2, CSS won the tie-break),
+// so Protect produced a 82 KB main.css instead of a 32 KB main.js.
+test('detect JS function declaration with bare return (live bug 2026-12-01)', () => assert.strictEqual(core.detectCodeType('function hello(name){ return "hi " + name; }'), 'js'));
+test('detect JS anonymous function with return', () => assert.strictEqual(core.detectCodeType('const f = function(x){ return x * 2; };'), 'js'));
+test('detect CSS selector with parens still CSS', () => assert.strictEqual(core.detectCodeType('div:nth-child(2){color:red}'), 'css'));
 
 // splitHTML + rebuild
 const sampleHTML = '<!DOCTYPE html><html><head><style>body{color:red}</style><style>.a{margin:0}</style></head><body><p>Hi</p><script>var a=1;</script><script src="x.js"></script><script>console.log(a)</script></body></html>';
@@ -217,10 +222,9 @@ test('mobile: compact hero + no blur/shadows/gradients + deferred scripts (no la
   assert.ok(mq.includes('.view{animation:none}'), 'mobile view animation still on');
   assert.ok(mq.includes('.hero h1{font-size:24px'), 'mobile hero title not compact');
   assert.ok(mq.includes('.hero p{font-size:13px'), 'mobile hero text not compact');
-  assert.ok(mq.includes('.editor-head .btn{flex:1 1 0'), 'editor-head buttons not equal-width on mobile');
+  assert.ok(mq.includes('.editor-head .btn{flex:0 0 auto'), 'editor-head Expand button not compact on mobile');
   assert.ok(mq.includes('.editor-head strong{flex:1 1 100%}'), 'editor title not on its own row on mobile');
-  assert.ok(mq.includes('.editor-head .btn .btn-label{display:none}'), 'editor-head buttons not icon-only on mobile (text overlaps)');
-  assert.ok(mq.includes('.mode-tabs{display:grid;grid-template-columns:1fr 1fr'), 'mode tabs not equal 2x2 grid on mobile');
+  assert.ok(!mq.includes('.mode-tabs'), 'mode tabs CSS still present on mobile');
   assert.ok(mq.includes('#view-protector .btn-row{display:grid;grid-template-columns:1fr 1fr'), 'main actions not 2 per line on mobile');
   assert.ok(mq.includes('#view-protector #downloadBtn{grid-column:1/-1}'), 'download button not full-width last row on mobile');
   const protHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -234,6 +238,122 @@ test('mobile: compact hero + no blur/shadows/gradients + deferred scripts (no la
   assert.ok(css.includes('.accent-frame'), 'static accent frame missing');
   assert.ok(!css.includes('rgbBorder'), 'RGB border animation still present (mobile lag)');
   assert.ok(css.includes('grid-template-columns:1fr;gap:10px') || css.includes('grid-template-columns:1fr'), 'mobile 1-column button grid missing');
+});
+// ---- Update round 2026-12-01: auto-detect only, removed buttons, drawer order, gold console ----
+test('auto-detect only: no manual language buttons anywhere', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!html.includes('mode-tabs'), 'mode tabs still in HTML');
+  assert.ok(!html.includes('data-mode='), 'data-mode buttons still in HTML');
+  assert.ok(!html.includes('JavaScript Protector</button>'), 'manual JS tab still present');
+  assert.ok(html.includes('Auto Detect is always on'), 'auto-detect note missing');
+  const prot = fs.readFileSync(path.join(__dirname, '..', 'js/protector.js'), 'utf8');
+  assert.ok(!prot.includes('data-mode'), 'protector.js still handles mode buttons');
+  assert.ok(!prot.includes('state.mode'), 'protector.js still has a mode state');
+  assert.ok(prot.includes('window.UCPCore.detectCodeType(code'), 'protector must always auto-detect');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css/style.css'), 'utf8');
+  assert.ok(!css.includes('.mode-tabs'), 'mode-tabs CSS still present');
+});
+test('removed buttons: Paste Code, Copy Input (and no Explain button ever existed)', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!html.includes('id="pasteBtn"'), 'Paste Code button still present');
+  assert.ok(!html.includes('id="copyInputBtn"'), 'Copy Input button still present');
+  assert.ok(!html.includes('Explain'), 'Explain button/text still present');
+  assert.ok(html.includes('id="expandBtn"'), 'Expand button must stay');
+  const prot = fs.readFileSync(path.join(__dirname, '..', 'js/protector.js'), 'utf8');
+  assert.ok(!prot.includes('pasteBtn') && !prot.includes('copyInputBtn'), 'protector.js still wires removed buttons');
+});
+test('drawer order: HTML Encrypt + Password Encrypt before Code Decoder', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const enc = html.indexOf('data-view="view-html-encrypt"');
+  const pwd = html.indexOf('data-view="view-password"');
+  const dec = html.indexOf('data-view="view-decoder"');
+  assert.ok(enc !== -1 && pwd !== -1 && dec !== -1, 'drawer links missing');
+  assert.ok(enc < dec && pwd < dec, 'encrypt tools must come before Code Decoder in the drawer');
+  assert.ok(enc < pwd, 'HTML Encrypt must come before Password Encrypt');
+});
+test('gold premium console: status line + frames use gold, not cyan', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css/style.css'), 'utf8');
+  assert.ok(css.includes('--gold:#fbbf24'), 'gold theme variable missing');
+  assert.ok(css.includes('.status-line{') && css.includes('251,191,36'), 'status line not gold');
+  assert.ok(css.includes('.accent-frame{') && css.includes('rgba(251,191,36,.55)'), 'editor frame not gold');
+  assert.ok(!css.includes('rgba(34,211,238,.45)'), 'old cyan frame still present');
+  assert.ok(css.includes('border-left:4px solid var(--gold)'), 'status line gold accent missing');
+  const prot = fs.readFileSync(path.join(__dirname, '..', 'js/protector.js'), 'utf8');
+  assert.ok(prot.includes("'✅ Done — '"), 'success status must use ✅ Done wording');
+  assert.ok(prot.includes('language is detected automatically'), 'ready status must mention auto-detect');
+});
+
+// ---- Real-sample tests for the fixed formatter / minifier logic ----
+const JS_SAMPLE = 'function hello(name){return "hi "+name;}const user={name:"Sabbir",age:20};if(user.age>18){console.log("adult");}else{console.log("minor");}';
+test('formatJS: clean indent, object props on own lines, } else { attached, no stray ;', () => {
+  const f = tools.formatJS(JS_SAMPLE);
+  assert.ok(f.includes('  return "hi " + name;'), 'return line not indented right');
+  assert.ok(f.includes('const user = {'), 'object opening wrong');
+  assert.ok(f.includes('  name: "Sabbir",'), 'object prop not on own line');
+  assert.ok(f.includes('} else {'), 'else must attach to closing brace');
+  assert.ok(!/^\s*;\s*$/m.test(f), 'stray semicolon on its own line');
+  new Function(f); // must still parse
+});
+test('formatJS: for loop, regex, ternary, try/catch, do-while, switch all parse', () => {
+  const samples = [
+    'for(var i=0;i<10;i++){console.log(i);}',
+    'var re=/\\d+\\/\\//g;var q=a/b/c;if(re.test("12//")){console.log("yes");}',
+    'const f=(x)=>x>5?"big":"small";',
+    'try{throw new Error("oops // not comment");}catch(e){console.log(`caught: ${e.message}`);}',
+    'var i=0;do{i++;}while(i<3);',
+    'switch(x){case 1:console.log("one");break;default:console.log("other");}'
+  ];
+  samples.forEach(s => { const f = tools.formatJS(s); new Function(f); });
+  const sw = tools.formatJS('switch(x){case 1:console.log("one");break;default:console.log("other");}');
+  assert.ok(sw.includes('case 1:'), 'case label broken, got: ' + sw);
+  assert.ok(!sw.includes('case 1 :'), 'space before case colon');
+});
+test('minifyJS: // inside strings kept, template newlines kept, output parses', () => {
+  const src = 'var url = "example.com//path"; var s = "a // b";\nfunction hi(){ return `line1\nline2`; }';
+  const m = tools.minifyJS(src);
+  assert.ok(m.includes('"example.com//path"'), 'string with // was eaten: ' + m);
+  assert.ok(m.includes('"a // b"'), 'string with // was eaten: ' + m);
+  assert.ok(m.includes('line1\nline2'), 'template literal newline was collapsed');
+  new Function(m);
+  const tricky = 'var a=5;var b=a - -3;var c=a++ + ++a;var d=typeof x;var e=a in b;var f=new Foo();var g=/ab+c/gi;';
+  new Function(tools.minifyJS(tricky));
+  assert.strictEqual(tools.minifyJS('var x = 1; // hi\nvar y = 2; /* bye */ var z = 3;'), 'var x=1;var y=2;var z=3;');
+});
+test('formatCSS: data-URI url() stays whole, @media nests correctly', () => {
+  const f = tools.formatCSS('.card{color:red;background:url(data:image/png;base64,iVBORw0KGgo=)}@media (max-width:600px){.card{padding:10px}}');
+  assert.ok(f.includes('background: url(data:image/png;base64,iVBORw0KGgo=)'), 'data URI split across lines: ' + f);
+  assert.ok(f.includes('@media (max-width:600px) {'), '@media opening wrong');
+  assert.ok(f.includes('    padding: 10px'), 'nested rule not indented');
+});
+test('minifyCSS: comment inside string kept, calc() spaces kept', () => {
+  assert.strictEqual(tools.minifyCSS('.a{content:"/* not a comment */";color:red}'), '.a{content:"/* not a comment */";color:red}');
+  assert.strictEqual(tools.minifyCSS('.a{width:calc(100% - 20px);margin:0}'), '.a{width:calc(100% - 20px);margin:0}');
+  assert.strictEqual(tools.minifyCSS('/* real */ .a { color : red; }'), '.a{color:red}');
+});
+test('minifyHTML: <pre> untouched, inline space kept, block space dropped', () => {
+  assert.strictEqual(tools.minifyHTML('<pre>  keep   spaces  </pre>'), '<pre>  keep   spaces  </pre>');
+  assert.strictEqual(tools.minifyHTML('<span>a</span> <span>b</span>'), '<span>a</span> <span>b</span>');
+  assert.strictEqual(tools.minifyHTML('<div>a</div> <div>b</div>'), '<div>a</div><div>b</div>');
+  assert.strictEqual(tools.minifyHTML('<p>Hello <b>world</b></p>'), '<p>Hello <b>world</b></p>');
+  assert.ok(tools.minifyHTML('<textarea>  x  </textarea>').includes('  x  '), 'textarea content changed');
+});
+test('formatHTML: <pre> content verbatim, no space after <title>', () => {
+  const f = tools.formatHTML('<!DOCTYPE html><html><head><title>T</title></head><body><div class="x"><p>Hello <b>world</b></p><pre>  keep   spaces\n  here</pre></div></body></html>');
+  assert.ok(f.includes('<title>T</title>'), 'title got a stray space: ' + f);
+  assert.ok(f.includes('  keep   spaces'), 'pre content was re-indented: ' + f);
+  assert.ok(f.includes('    <p>'), 'block nesting wrong');
+});
+test('htmlEncrypt normal mode: emoji roundtrips (live bug 2026-12-01)', () => {
+  const html = '<h1>Hi 👋 Hello বিশ্ব</h1>';
+  const enc = core.htmlEncrypt(html, 'normal');
+  assert.ok(!enc.includes('%3D%4B'), 'emoji still encoded as =K');
+  assert.strictEqual(core.htmlDecrypt(enc), html);
+});
+test('inspect finds short padded Base64, not plain words', () => {
+  const f = tools.detectEncodedStrings('var x = "aGVsbG8gd29ybGQ=";');
+  assert.ok(f.some(x => x.type === 'base64' && x.decoded === 'hello world'), 'short base64 missed: ' + JSON.stringify(f));
+  const none = tools.detectEncodedStrings('function hello(){ return 42; }');
+  assert.ok(!none.some(x => x.type === 'base64'), 'plain code flagged as base64: ' + JSON.stringify(none));
 });
 test('upload helper exists and covers every tool card', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'js/app.js'), 'utf8');

@@ -20,6 +20,8 @@
   <h3>Main</h3>
   <a href="#" data-view="view-protector" class="active">🏠 Home</a>
   <a href="#" data-view="view-protector">🛡️ CSS &amp; JS Protector</a>
+  <a href="#" data-view="view-html-encrypt">🔐 HTML Encrypt / Decrypt</a>
+  <a href="#" data-view="view-password">🔑 Password Encrypt / Decrypt</a>
   <a href="#" data-view="view-decoder">🔓 Code Decoder / Formatter</a>
   <h3>Tools</h3>
   <a href="#" data-view="view-html-tools">🌐 HTML Minifier</a>
@@ -28,8 +30,6 @@
   <a href="#" data-view="view-encoding">🔤 Base64 Encoder / Decoder</a>
   <a href="#" data-view="view-encoding">🔗 URL Encoder / Decoder</a>
   <a href="#" data-view="view-hash">#️⃣ Hash Generator</a>
-  <a href="#" data-view="view-html-encrypt">🔐 HTML Encrypt / Decrypt</a>
-  <a href="#" data-view="view-password">🔑 Password Encrypt / Decrypt</a>
   <a href="#" data-view="view-jwt">🎫 JWT Decoder</a>
   <a href="#" data-view="view-live-editor">🖥️ HTML Live Editor / Preview</a>
   <h3>Developer</h3>
@@ -43,12 +43,7 @@
   <section class="view active" id="view-protector">
     <div class="hero"><h1>Universal Code Protector</h1><p>Protect your CSS &amp; JavaScript with multi-layer obfuscation and domain lock. Paste code or drop an HTML file — the type is auto-detected and inline CSS/JS are protected automatically.</p></div>
     <div class="card">
-      <div class="mode-tabs" role="tablist">
-        <button data-mode="auto" class="active">✨ Auto Detect</button>
-        <button data-mode="js">JavaScript Protector</button>
-        <button data-mode="css">CSS Protector</button>
-        <button data-mode="html">HTML Protector</button>
-      </div>
+      <p class="meta" style="margin:0 0 4px">✨ <strong>Auto Detect is always on</strong> — paste, type or upload code and the language (JavaScript, CSS or HTML) is detected automatically. No manual selection needed.</p>
       <div class="switch-row">
         <label class="switch"><input type="checkbox" id="domainToggle"><span class="slider"></span></label>
         <strong>🔒 Domain Lock</strong>
@@ -65,11 +60,9 @@
         <span class="meta" id="sizeIndicator">0.00 KB</span>
         <div class="spacer"></div>
         <button class="btn" id="expandBtn" aria-label="Expand editor fullscreen" title="Expand editor">⛶ <span class="btn-label">Expand</span></button>
-        <button class="btn" id="pasteBtn" title="Paste code">📥 <span class="btn-label">Paste Code</span></button>
-        <button class="btn" id="copyInputBtn" title="Copy input">📋 <span class="btn-label">Copy Input</span></button>
       </div>
       <div class="editor-wrap"><pre id="lineNumbers">1</pre><textarea class="code" id="codeEditor" placeholder="Paste your CSS, JavaScript or HTML code here — or upload a file…" spellcheck="false"></textarea></div>
-      <div class="status-line" id="statusLine">Ready to obfuscate...</div>
+      <div class="status-line" id="statusLine">✨ Ready — paste code or upload a file; language is detected automatically</div>
       <div class="btn-row">
         <button class="btn" id="uploadBtn">📤 Upload File</button>
         <button class="btn danger" id="clearBtn">🗑 Clear code</button>
@@ -451,7 +444,7 @@
       <ol class="steps">
         <li>Go to <strong>Home / CSS &amp; JS Protector</strong> from the menu (☰).</li>
         <li>Paste your JavaScript code into the big editor — or press <strong>📤 Upload File</strong> and choose a <code>.js</code> file (max 2 MB).</li>
-        <li>The type is detected automatically (the chip says <strong>Detected: JS</strong>). You can also tap the <strong>JavaScript Protector</strong> tab to force it.</li>
+        <li>The type is detected automatically (the chip says <strong>Detected: JS</strong>) — there is no language button to tap, detection is always automatic.</li>
         <li>Press <strong>🛡 Protect Code</strong> and wait a few seconds — the status line says “Ready” when it is done.</li>
         <li>Your protected code appears in the <strong>Protected Output</strong> box below, with its size, time and status.</li>
         <li>Press <strong>📋 Copy Output</strong> to copy it, or <strong>⬇ Download Protected File</strong> to save it as a <code>.js</code> file and use it in your website.</li>
@@ -463,7 +456,7 @@
       <h3 style="margin-top:0">🎨 How to protect CSS — step by step</h3>
       <ol class="steps">
         <li>Paste your CSS into the same editor — or upload a <code>.css</code> file.</li>
-        <li>The chip changes to <strong>Detected: CSS</strong> (or tap the <strong>CSS Protector</strong> tab).</li>
+        <li>The chip changes to <strong>Detected: CSS</strong> automatically.</li>
         <li>Press <strong>🛡 Protect Code</strong>.</li>
         <li>Copy or download the output.</li>
       </ol>
@@ -497,8 +490,7 @@
     <div class="card">
       <h3 style="margin-top:0">📋 Copy, Download &amp; Upload</h3>
       <ol class="steps">
-        <li><strong>📥 Paste Code</strong> — pastes text from your clipboard into the editor.</li>
-        <li><strong>📋 Copy Input</strong> — copies what you pasted, before protection.</li>
+        <li><strong>📋 Paste</strong> — click the editor and press <strong>Ctrl+V</strong> (or long-press → Paste on mobile). The language is detected automatically as you paste.</li>
         <li><strong>📤 Upload File</strong> — loads a <code>.js</code>, <code>.css</code>, <code>.txt</code> or <code>.html</code> file (max 2 MB) into the editor. <strong>Every tool on this website has its own Upload button</strong> that loads a file into that tool's input box.</li>
         <li><strong>📋 Copy Output</strong> — copies the protected result.</li>
         <li><strong>⬇ Download Protected File</strong> — saves the result with the correct extension (<code>.js</code> for JavaScript and CSS protection, <code>.html</code> for HTML protection).</li>
